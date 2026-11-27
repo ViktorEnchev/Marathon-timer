@@ -50,6 +50,19 @@ function Countdown({ time, variant }) {
   )
 }
 
+function Finale({ variant }) {
+  return (
+    <div className={`finale finale--${variant}`} aria-hidden={variant === 'dune'}>
+      <p className="finale-title">
+        <span className="finale-title-left">The Hour</span>
+        <span className="finale-title-right">Has Come</span>
+      </p>
+      <p className="finale-call">Witness It</p>
+      <p className="finale-sub">Two legends · One night · Remember it forever</p>
+    </div>
+  )
+}
+
 function BackgroundVideo({ name }) {
   return (
     <video
@@ -115,7 +128,10 @@ export default function App() {
         {/* ─── Countdown, split down the middle ─── */}
         <div className="countdown-stack" role="timer" aria-live="off">
           {isDoomsday ? (
-            <p className="doomsday-now">The doors are open. Take your seats.</p>
+            <>
+              <Finale variant="doom" />
+              <Finale variant="dune" />
+            </>
           ) : (
             <>
               <Countdown time={time} variant="doom" />

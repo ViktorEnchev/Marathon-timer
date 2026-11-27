@@ -366,17 +366,87 @@ html, body, #root {
 .countdown--dune .digit-label { color: var(--sand); text-shadow: 0 0 8px rgba(232, 191, 125, 0.5), 0 1px 2px #000; }
 .countdown--dune .sep { color: var(--sand); text-shadow: 0 0 14px rgba(232, 191, 125, 0.7); }
 
-.doomsday-now {
-  font-family: 'Syncopate', sans-serif;
-  font-weight: 700;
-  font-size: clamp(1rem, 2.5vw, 1.8rem);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+/* ─── Finale (shown when the countdown hits zero), split like the timer ─── */
+.finale {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
   text-align: center;
   padding: 0 1rem;
-  color: #fff;
-  text-shadow: -4px 0 18px rgba(57, 255, 106, 0.8), 4px 0 18px rgba(232, 191, 125, 0.8);
+  margin-top: clamp(0.5rem, 2vh, 1.5rem);
+  animation: finale-in 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+.finale--doom { clip-path: inset(-50% 50% -50% -50%); }
+.finale--dune { clip-path: inset(-50% -50% -50% 50%); }
+
+@keyframes finale-in {
+  from { opacity: 0; transform: scale(1.15); letter-spacing: 0.3em; filter: blur(8px); }
+  to   { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+.finale-title {
+  /* Two halves meeting at the seam, so the gap either side of it is equal */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: calc(100% + 2rem);
+  margin: 0 -1rem;
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.4rem, 8vw, 7rem);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.finale-title-left  { text-align: right; padding-right: 0.15em; }
+.finale-title-right { text-align: left;  padding-left: 0.15em; }
+
+.finale-call {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.3rem, 3.4vw, 2.8rem);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.55em;
+  margin-right: -0.55em; /* keep tracked text centred on the seam */
+  animation: finale-call-in 1.4s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes finale-call-in {
+  from { opacity: 0; letter-spacing: 1.2em; }
+  to   { opacity: 1; }
+}
+.finale--doom .finale-call { color: var(--doom-hi); text-shadow: 0 0 18px rgba(57, 255, 106, 0.9), 0 2px 0 #000; }
+.finale--dune .finale-call { color: var(--sand-hi); text-shadow: 0 0 18px rgba(232, 191, 125, 0.8), 0 2px 2px rgba(30, 14, 0, 0.9); }
+
+.finale-sub {
+  font-family: 'Syncopate', sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.55rem, 1.15vw, 0.85rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.finale--doom .finale-title {
+  background-image: linear-gradient(180deg,
+    var(--doom-hi) 0%, var(--doom) 40%, var(--doom-mid) 60%, var(--doom-deep) 100%);
+  -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.8);
+  animation: doom-pulse 2.6s ease-in-out infinite;
+}
+.finale--doom .finale-sub { color: var(--doom); text-shadow: 0 0 10px rgba(57, 255, 106, 0.7), 0 1px 2px #000; }
+
+.finale--dune .finale-title {
+  background-image:
+    var(--sand-texture),
+    linear-gradient(180deg, var(--sand-hi) 0%, var(--sand) 40%, var(--sand-mid) 70%, var(--spice) 100%);
+  background-size: 120px 120px, 100% 100%;
+  -webkit-text-stroke: 1px rgba(40, 18, 0, 0.6);
+  filter: drop-shadow(0 0 18px rgba(232, 160, 80, 0.4)) drop-shadow(0 3px 2px rgba(30, 14, 0, 0.9));
+  animation: sand-shift 12s linear infinite;
+}
+.finale--dune .finale-sub { color: var(--sand); text-shadow: 0 0 10px rgba(232, 191, 125, 0.6), 0 1px 2px #000; }
 
 /* ─── Date stamp ─── */
 .split--date { position: relative; padding-top: 1.1rem; align-items: baseline; }
@@ -419,9 +489,11 @@ html, body, #root {
   .eyebrow--dune { letter-spacing: 0.35em; }
   .tagline { letter-spacing: 0.15em; }
   .tagline--dune { letter-spacing: 0.06em; white-space: nowrap; }
+  .finale-sub { font-size: 2.2vw; letter-spacing: 0.12em; white-space: nowrap; }
   .date { letter-spacing: 0.2em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sand-drift, .title--doom, .title--dune, .countdown--dune .digit-value, .sep { animation: none; }
+  .sand-drift, .title--doom, .title--dune, .countdown--dune .digit-value, .sep,
+  .finale, .finale-title, .finale-call { animation: none; }
 }
