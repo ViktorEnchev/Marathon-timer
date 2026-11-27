@@ -2,11 +2,11 @@ import { useState, useEffect } from 'react'
 import './App.css'
 import logo from './assets/logo.png'
 
-const TARGET_DATE = new Date('2027-03-14T00:00:00')
+// 18 December 2026, 18:00 Sofia time (EET, UTC+2 in winter)
+const TARGET_DATE = new Date('2026-12-18T18:00:00+02:00')
 
 function getTimeLeft() {
-  const now = new Date()
-  const diff = TARGET_DATE - now
+  const diff = TARGET_DATE - Date.now()
 
   if (diff <= 0) {
     return { weeks: 0, days: 0, hours: 0, minutes: 0, seconds: 0, total: 0 }
@@ -16,12 +16,10 @@ function getTimeLeft() {
   const totalMinutes = Math.floor(totalSeconds / 60)
   const totalHours = Math.floor(totalMinutes / 60)
   const totalDays = Math.floor(totalHours / 24)
-  const weeks = Math.floor(totalDays / 7)
-  const days = totalDays % 7
 
   return {
-    weeks,
-    days,
+    weeks: Math.floor(totalDays / 7),
+    days: totalDays % 7,
     hours: totalHours % 24,
     minutes: totalMinutes % 60,
     seconds: totalSeconds % 60,
@@ -29,13 +27,42 @@ function getTimeLeft() {
   }
 }
 
-function Digit({ value, label }) {
-  const padded = String(value).padStart(2, '0')
+function Countdown({ time, variant }) {
+  const units = [
+    ['weeks', 'Weeks'],
+    ['days', 'Days'],
+    ['hours', 'Hours'],
+    ['minutes', 'Minutes'],
+    ['seconds', 'Seconds'],
+  ]
   return (
-    <div className="digit-block">
-      <div className="digit-value">{padded}</div>
-      <div className="digit-label">{label}</div>
+    <div className={`countdown countdown--${variant}`} aria-hidden={variant === 'dune'}>
+      {units.map(([key, label], i) => (
+        <div className="countdown-unit" key={key}>
+          {i > 0 && <span className="sep">:</span>}
+          <div className="digit-block">
+            <div className="digit-value">{String(time[key]).padStart(2, '0')}</div>
+            <div className="digit-label">{label}</div>
+          </div>
+        </div>
+      ))}
     </div>
+  )
+}
+
+function BackgroundVideo({ name }) {
+  return (
+    <video
+      className="bg-video"
+      src={`/videos/${name}.mp4`}
+      poster={`/videos/${name}-poster.jpg`}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-hidden="true"
+    />
   )
 }
 
@@ -47,45 +74,61 @@ export default function App() {
     return () => clearInterval(id)
   }, [])
 
+  const isDoomsday = time.total <= 0
+
   return (
     <div className="app">
+      {/* ─── Split background ─── */}
+      <div className="half half--doom">
+        <BackgroundVideo name="doomsday" />
+        <div className="tint tint--doom" />
+      </div>
+      <div className="half half--dune">
+        <BackgroundVideo name="dune" />
+        <div className="tint tint--dune" />
+        <div className="sand-drift" />
+      </div>
+      <div className="seam" />
       <div className="noise" />
-      <div className="glow-orb glow-orb--1" />
-      <div className="glow-orb glow-orb--2" />
 
       <main className="container">
-        {/* Logo */}
-        <div className="logo-placeholder">
+        <div className="logo-wrap">
           <img src={logo} alt="Bridgeburners logo" className="logo-img" />
         </div>
 
-        {/* Title */}
-        <div className="title-block">
-          <p className="subtitle">The</p>
-          <h1 className="title">
-            <span className="title-accent">Bridgeburners</span> Book Club
-          </h1>
-          <p className="tagline">
-            must answer the call and march to&nbsp;
-            <span className="highlight">Rome</span>
-            &nbsp;— to run a marathon
-          </p>
+        <p className="kicker">The Bridgeburners Book Club</p>
+
+        {/* ─── Split headlines ─── */}
+        <div className="split split--titles">
+          <div className="side side--doom">
+            <p className="eyebrow eyebrow--doom">Avengers</p>
+            <h1 className="title title--doom">Doomsday</h1>
+            <p className="tagline tagline--doom">Kneel before Doom</p>
+          </div>
+          <div className="side side--dune">
+            <p className="eyebrow eyebrow--dune">Dune</p>
+            <h1 className="title title--dune">Part Three</h1>
+            <p className="tagline tagline--dune">Walk without rhythm</p>
+          </div>
         </div>
 
-        {/* Countdown */}
-        <div className="countdown">
-          <Digit value={time.weeks}   label="Weeks"   />
-          <div className="sep">:</div>
-          <Digit value={time.days}    label="Days"    />
-          <div className="sep">:</div>
-          <Digit value={time.hours}   label="Hours"   />
-          <div className="sep">:</div>
-          <Digit value={time.minutes} label="Minutes" />
-          <div className="sep">:</div>
-          <Digit value={time.seconds} label="Seconds" />
+        {/* ─── Countdown, split down the middle ─── */}
+        <div className="countdown-stack" role="timer" aria-live="off">
+          {isDoomsday ? (
+            <p className="doomsday-now">The doors are open. Take your seats.</p>
+          ) : (
+            <>
+              <Countdown time={time} variant="doom" />
+              <Countdown time={time} variant="dune" />
+            </>
+          )}
         </div>
 
-        <p className="target-date">14 · III · MMXXVII</p>
+        {/* ─── Split date stamp ─── */}
+        <div className="split split--date">
+          <p className="side side--doom date date--doom">18 · XII · MMXXVI</p>
+          <p className="side side--dune date date--dune">18:00 · Sofia</p>
+        </div>
       </main>
     </div>
   )
